@@ -93,7 +93,7 @@ func TestDevSessionMacOSICNS(t *testing.T) {
 	d := devConfig(c)
 	var session devSession
 	// devSession.icon previously ignored macos.icon and rendered the full-canvas PNG.
-	got, err := session.icon(d)
+	got, _, err := session.icon(d)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,14 +102,14 @@ func TestDevSessionMacOSICNS(t *testing.T) {
 	}
 	updated := []byte("icns updated development fixture")
 	writeDevIconFixture(t, devPath, updated)
-	got, err = session.icon(d)
+	got, _, err = session.icon(d)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, updated) {
 		t.Fatal("development ICNS cache did not invalidate")
 	}
-	got, err = session.icon(c)
+	got, _, err = session.icon(c)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestDevSessionMacOSICNS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err = session.icon(c)
+	got, _, err = session.icon(c)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,5 +185,33 @@ func writeDevIconFixture(t *testing.T, file string, data []byte) {
 	}
 	if err := os.WriteFile(file, data, 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Development bundles carry macos.icon's asset catalog, its -dev sibling's
+// when there is one, as mygo build does, made again when it changes.
+func TestDevSessionMacOSCatalog(t *testing.T) {
+	root := t.TempDir()
+	writeFiles(t, root, map[string]string{"icon.png": string(defaultIcon()), "Assets.car": "car", "Assets-dev.car": "dev car"})
+	c := &Config{root: root, Icon: "icon.png", MacOS: MacOS{Icon: "Assets.car"}}
+	d := devConfig(c)
+	var session devSession
+	icns, car, err := session.icon(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if car == nil || string(car.data) != "dev car" {
+		t.Fatalf("development catalog = %+v, want Assets-dev.car", car)
+	}
+	if want, _ := appIcon(c); !bytes.Equal(icns, want) {
+		t.Error("an Assets.car's app has no .icns of the icon")
+	}
+	writeDevIconFixture(t, filepath.Join(root, "Assets-dev.car"), []byte("dev car, changed"))
+	if _, car, err = session.icon(d); err != nil || car == nil || string(car.data) != "dev car, changed" {
+		t.Errorf("changed catalog = %+v, %v", car, err)
+	}
+	// Without a catalog, none is kept from before.
+	if _, car, err = session.icon(&Config{root: root, Icon: "icon.png"}); err != nil || car != nil {
+		t.Errorf("catalog without macos.icon = %+v, %v", car, err)
 	}
 }

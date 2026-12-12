@@ -205,6 +205,8 @@ type MacOS struct {
 	// which builds compile on a Mac with Xcode 26 or later and skip
 	// elsewhere. The .icns from icon remains the fallback. Or it is an .icns
 	// in place of the one rendered from icon, for an icon drawn per size.
+	// Beside it, the same name with -dev, as AppIcon-dev.icon, is the
+	// development app's, when it exists.
 	Icon string `json:"icon"`
 	// MinimumSystemVersion is the oldest macOS version supported (default
 	// "13.0", the oldest Go's programs run on).
