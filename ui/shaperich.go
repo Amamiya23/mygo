@@ -8,6 +8,10 @@ import (
 	"github.com/egoist/mygo/style"
 )
 
+// TextLayout is the shaped geometry returned by ShapeText and ShapeRichText.
+// A control with custom painting can retain it for use across draws.
+type TextLayout = text.Layout
+
 // The geometry of text laid out by ShapeText and ShapeRichText, for a
 // control with text of its own (TextInputClient): offsets count runes.
 
