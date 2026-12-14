@@ -16,7 +16,8 @@ type fullScreenEvents struct {
 func (h *fullScreenEvents) EnteredFullScreen() { h.entered++ }
 func (h *fullScreenEvents) LeftFullScreen()    { h.left++ }
 
-// Only layer panels report a simulated full screen that hid their normal bounds.
+// Layer surfaces (panels and overlays) ignore the full screen state that
+// gtk4-layer-shell reports for them; other windows keep it.
 func TestLayerPanelFullScreenState(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
@@ -25,7 +26,7 @@ func TestLayerPanelFullScreenState(t *testing.T) {
 	}{
 		{"layer panel", true, true, 0},
 		{"fallback panel", true, false, 1},
-		{"layer overlay", false, true, 1},
+		{"layer overlay", false, true, 0},
 		{"ordinary window", false, false, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
