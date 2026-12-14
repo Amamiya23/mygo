@@ -320,7 +320,8 @@ func (b *Backend) NewWindow(o *platform.WindowOptions, h platform.WindowHandler)
 	if o.Panel {
 		w.initPanel()
 	}
-	if o.FullScreen {
+	// A saved layer panel may carry gtk4-layer-shell's full screen bit.
+	if o.FullScreen && !(w.layer && o.Panel) {
 		gtkWindowFullscreen(w.win)
 	} else if o.Maximized {
 		gtkWindowMaximize(w.win)
@@ -2159,6 +2160,11 @@ func (w *window) xMoved() {
 
 // stateChanged takes the window's new GdkToplevelState.
 func (w *window) stateChanged(state uint32) {
+	// gtk4-layer-shell simulates a full screen xdg_toplevel. A panel's
+	// bounds are still its normal bounds, which StateKey needs to save.
+	if w.layer && w.opts.Panel {
+		state &^= stateFullscreen
+	}
 	changed := state ^ w.state
 	w.state = state
 	if changed&stateIconified != 0 {
