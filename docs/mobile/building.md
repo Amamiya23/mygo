@@ -247,7 +247,8 @@ when playback starts:
 release := mygo.NowPlaying.Control(player)
 off := backgroundaudio.OnEvent(func(e backgroundaudio.Event) {
     switch e.Kind {
-    case "interrupted", "focusLoss", "focusTransient", "outputRemoved":
+    case backgroundaudio.Interrupted, backgroundaudio.FocusLost,
+        backgroundaudio.FocusLostTransient, backgroundaudio.OutputRemoved:
         player.Pause()
         mygo.NowPlaying.Sync()
     }

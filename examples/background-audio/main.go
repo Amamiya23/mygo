@@ -27,11 +27,11 @@ func main() {
 	backgroundaudio.OnEvent(func(e backgroundaudio.Event) {
 		log.Printf("audio: %+v", e)
 		switch e.Kind {
-		case "interrupted", "focusLoss", "focusTransient", "outputRemoved":
+		case backgroundaudio.Interrupted, backgroundaudio.FocusLost, backgroundaudio.FocusLostTransient, backgroundaudio.OutputRemoved:
 			player.Pause()
-		case "duck":
+		case backgroundaudio.Duck:
 			player.SetVolume(0.2)
-		case "focusGain":
+		case backgroundaudio.FocusGained:
 			player.SetVolume(1)
 		default:
 			return
