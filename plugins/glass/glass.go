@@ -134,13 +134,13 @@ func (g *interactive) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32
 	touch := hasAt && (by == ui.PointerTouch || by == ui.PointerPen)
 	now, jump := p.Now(), p.Preferences().ReduceMotion
 	if touch && !g.touchDown {
+		// Each press lights its own point, unspread, as UIKit places a
+		// new glow under the finger; the glow fades in from where it is.
 		g.pressAt = at
 		if !g.glow.set {
 			g.glow.init(0, now)
 		}
-		if !g.spread.set {
-			g.spread.init(0, now)
-		}
+		g.spread.init(0, now)
 	}
 	g.touchDown = touch
 	grow := g.grow.at(press, 150*time.Millisecond, now, jump)
@@ -155,7 +155,7 @@ func (g *interactive) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32
 		g.spread.at(0, 0.1, now, jump)
 	case g.glow.set:
 		glow = g.glow.at(0, 0.5, now, jump)
-		g.spread.at(1, 0.53, now, jump)
+		g.spread.at(1, 0.5, now, jump)
 	}
 	if g.grow.moving() || g.hover.moving() || g.glow.moving || g.spread.moving {
 		p.RepaintNext()
@@ -173,6 +173,10 @@ func (g *interactive) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32
 	gl.hover = lit
 	paint(p, box, radii, gl)
 	if glow > .002 {
+		// UIKit's big glow lifts the whole of a small glass a little.
+		if big := bigGlowOpacity(short); big > 0 {
+			p.FillRadii(box, radii, style.RGBA(255, 255, 255, 0.05*big*glow))
+		}
 		alpha := pressLightAlpha(short, p.Theme().Dark) * glow
 		// The press point was measured in the element's layout box; the
 		// interactive material paints the slightly grown box around it.
@@ -209,9 +213,22 @@ func pressLightAlpha(short float32, dark bool) float32 {
 	return 0.40 * opacity
 }
 
-// pressLightRadius is the reach of UIKit's touch press light in DIPs:
-// min(1.5 × the short side, 160), whose half-falloff is about 50 points on
-// a typical bar. It spreads to four times that while fading after release.
+// bigGlowOpacity is the opacity of UIKit's big glow, which lifts the
+// whole glass by 0.05 while a finger presses it: 1 at a 44-point short
+// side, falling linearly to 0 at 160 points, so large glass has none.
+func bigGlowOpacity(short float32) float32 {
+	if short <= 0 {
+		return 0
+	}
+	return 1 - min(max((short-44)/116, 0), 1)
+}
+
+// pressLightRadius is the reach of UIKit's touch press light in DIPs.
+// UIKit draws a disc min(1.5 × the short side, 160) across, centered on
+// the press and blurred by half that (a shadow radius), so it reaches
+// about its diameter from the press point, half lit at its edge; the
+// gradient's stops follow that blurred disc. It spreads to four times
+// that while fading after release.
 func pressLightRadius(short, spread float32) float32 {
 	if short <= 0 {
 		return 0

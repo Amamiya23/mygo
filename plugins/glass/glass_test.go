@@ -618,6 +618,57 @@ func TestPressLightParameters(t *testing.T) {
 	if r := pressLightRadius(200, 0); r != 160 {
 		t.Errorf("large pressLightRadius = %g, want the 160-point cap", r)
 	}
+	// Measured on iOS 27's simulator: 0.3448 on a 120-point circle.
+	for _, c := range []struct{ short, want float32 }{{34, 1}, {44, 1}, {120, 0.3448}, {160, 0}, {300, 0}} {
+		if got := bigGlowOpacity(c.short); abs32(got-c.want) > 1e-4 {
+			t.Errorf("bigGlowOpacity(%g) = %g, want %g", c.short, got, c.want)
+		}
+	}
+}
+
+// A finger on a small glass lifts all of it, beyond the press light's
+// reach, as UIKit's big glow does; a large glass lights only around the
+// press.
+func TestInteractiveGlassBigGlow(t *testing.T) {
+	for _, c := range []struct {
+		name    string
+		w, h    float32
+		lifts   bool
+		farX    int
+		farY    int
+		pressAt ui.Point
+	}{
+		{"small", 300, 44, true, 2 * (20 + 290), 2 * (20 + 22), ui.Point{X: 30, Y: 42}},
+		{"large", 300, 200, false, 2 * (20 + 250), 2 * (20 + 150), ui.Point{X: 30, Y: 30}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			tt := ui.NewTester(func() {
+				ui.Box().Style(filled(style.RGB(0, 0, 0))).Children(func() {
+					ui.Box().Style(at(20, 20, c.w, c.h, 16)).Material(Glass{Interactive: true}).OnClick(func() {})
+				})
+			}, 340, 240)
+			tt.SetScale(2)
+			tt.SetDark(true)
+			tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+			tt.Frame()
+			// A mouse press grows the glass without any glow: what a
+			// finger adds is measured against it.
+			tt.Press(c.pressAt, 0)
+			tt.Frame()
+			mouse := pixelAt(tt.Image(), c.farX, c.farY)[0]
+			tt.Release(c.pressAt)
+			tt.Frame()
+			tt.FingerDown(c.pressAt)
+			finger := pixelAt(tt.Image(), c.farX, c.farY)[0]
+			tt.FingerUp(c.pressAt)
+			if c.lifts && finger <= mouse+2 {
+				t.Errorf("far from the press the glass is %d under a finger and %d under a mouse: want it lifted", finger, mouse)
+			}
+			if !c.lifts && (finger-mouse > 1 || mouse-finger > 1) {
+				t.Errorf("far from the press the glass is %d under a finger and %d under a mouse: want it the same", finger, mouse)
+			}
+		})
+	}
 }
 
 // Panes close together merge into one surface; far apart, they do not.

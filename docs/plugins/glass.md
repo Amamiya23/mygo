@@ -62,8 +62,10 @@ as AppKit's interactive glass does on macOS 27: about 1.1 DIPs left and
 right and 0.45 above and below, whatever its size, within 150 ms. AppKit
 stretches the content too, by a pixel or so, which the children here are
 not. A finger or pen press also adds a soft light at the press point, as
-UIKit's interactive glass does: it fades and spreads over half a second
-after release. A mouse press grows the glass without this light. A press
+UIKit's interactive glass does, and lifts a small glass (under 160 DIPs
+on its short side) as a whole: both fade over half a second after
+release, the light spreading as it goes. A mouse press grows the glass
+without them. A press
 reaches an element that takes presses, such as one with `OnClick`:
 
 ```go

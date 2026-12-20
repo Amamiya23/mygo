@@ -60,6 +60,6 @@ part of the shader; Vulkan's compiles none, and draws the glass on the CPU
 then.
 
 Set `Interactive: true` to animate the press scale and the hover rim.
-Finger and pen presses also add a soft light at the press point that fades
-and spreads over half a second after release; mouse presses grow the glass
-without a light. With Reduce Transparency, the light is omitted.
+Finger and pen presses also add a soft light at the press point, and lift
+a small glass as a whole, fading over half a second after release as the
+light spreads; mouse presses grow the glass without them. With Reduce Transparency, the light is omitted.
