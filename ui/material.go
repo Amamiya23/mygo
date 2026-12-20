@@ -274,6 +274,18 @@ func (p *Painter) Pressed() bool {
 	return p.e.pressed != 0 && p.e.within(p.e.pressed, p.id)
 }
 
+// PressedAt reports where the current press began, in the element's local
+// coordinates. It remains fixed while the pointer moves and is available to
+// materials on ancestors of the element that took the press.
+func (p *Painter) PressedAt() (Point, bool) {
+	if !p.reads() || p.e.pressed == 0 || !p.e.pressAtSet || !p.e.within(p.e.pressed, p.id) {
+		return Point{}, false
+	}
+	r := p.e.absRect(p.id)
+	at := p.e.unpose(p.id, p.e.pressAt)
+	return Point{X: at.X - r.X, Y: at.Y - r.Y}, true
+}
+
 // Disabled reports whether the element being painted, or an element it
 // is inside, is disabled: a widget that keeps its opacity
 // (Element.DimDisabled(false)) draws its disabled look while it does. An

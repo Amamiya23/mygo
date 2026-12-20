@@ -58,3 +58,5 @@ renderer on Linux, from the GLSL, with glslangValidator
 when the code compiled ahead of time is older than it or than their own
 part of the shader; Vulkan's compiles none, and draws the glass on the CPU
 then.
+
+Set `Interactive: true` to animate the press scale, a soft light centered at the initial pointer location, and the hover rim. The press light fades after release and is omitted when Reduce Transparency is enabled.

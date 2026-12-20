@@ -103,6 +103,9 @@ func (g Glass) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32) {
 type interactive struct {
 	Glass
 	grow, hover tween
+	press       tween
+	pressAt     ui.Point
+	pressSet    bool
 }
 
 // PaintMaterial paints the glass grown by how far it is pressed: as
@@ -111,8 +114,12 @@ type interactive struct {
 // the content too, a pixel or so, which the children here are not.
 func (g *interactive) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32) {
 	press, hover := float32(0), float32(0)
-	if p.Pressed() {
+	at, hasAt := p.PressedAt()
+	if hasAt {
 		press = 1
+		if !g.pressSet {
+			g.pressAt, g.pressSet = at, true
+		}
 	}
 	if p.Hovered() {
 		hover = 1
@@ -120,7 +127,8 @@ func (g *interactive) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32
 	now, jump := p.Now(), p.Preferences().ReduceMotion
 	grow := g.grow.at(press, 150*time.Millisecond, now, jump)
 	lit := g.hover.at(hover, 120*time.Millisecond, now, jump)
-	if g.grow.moving() || g.hover.moving() {
+	glow := g.press.at(press, 180*time.Millisecond, now, jump)
+	if g.grow.moving() || g.hover.moving() || g.press.moving() {
 		p.RepaintNext()
 	}
 	dx, dy := 1.1*grow, 0.45*grow
@@ -133,6 +141,15 @@ func (g *interactive) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32
 	gl := g.Glass
 	gl.hover = lit
 	paint(p, box, radii, gl)
+	if glow > 0 && !p.Preferences().ReduceTransparency {
+		r := max(24, min(96, min(box.W, box.H)*0.55))
+		path := new(ui.Path).Circle(g.pressAt.X, g.pressAt.Y, r)
+		alpha := float32(0.30)
+		if p.Theme().Dark {
+			alpha = 0.16
+		}
+		p.FillPathRadialGradient(path, ui.RadialGradient{Center: ui.Point{X: g.pressAt.X/box.W - .5, Y: g.pressAt.Y/box.H - .5}, Radius: r, Stops: []ui.GradientStop{{Color: style.RGBA(255, 255, 255, alpha*glow), At: 0}, {Color: style.RGBA(255, 255, 255, 0), At: 1}}})
+	}
 }
 
 // tween is a value going to its target along ui.EaseOut, from where it

@@ -1055,6 +1055,7 @@ func (e *engine) pointerDown(p Point, button, clicks int, mods Modifiers) {
 		return
 	}
 	e.pressed, e.pressButton, e.pressMods = target, button, mods
+	e.pressAt, e.pressAtSet = p, true
 	e.pressTaken = false
 	if e.pressChain != nil {
 		e.pressBuf = e.pressChain[:0]
@@ -1151,6 +1152,7 @@ func (e *engine) pointerUp(p Point, button int, canceled bool, mods Modifiers) {
 		return
 	}
 	e.pressed = 0
+	e.pressAtSet = false
 	e.setState(id, statePressed, false)
 	if e.n(id).flags&flagRemoved != 0 {
 		return

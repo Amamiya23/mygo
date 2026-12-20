@@ -36,7 +36,7 @@ ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 - **`glass.Regular`** 是默认样式，会磨砂透出的内容并将其提亮（深色模式下压暗），让玻璃上的内容在任何背景上都清晰可读：用于栏、按钮和面板。与 macOS 一样，窗格越大，磨砂效果越强。
 - **`glass.Clear`** 几乎不模糊透出的内容，也很少调整色调：用于照片和视频上方的玻璃，玻璃上的内容自带对比度。
 
-`Tint` 按颜色的 alpha 值把玻璃染向该颜色，用于醒目的按钮：`glass.Glass{Tint: s.Palette.Accent}`，文本用 `s.Palette.AccentText`。`Interactive` 让玻璃在元素（或其内部的内容）被按下时稍微变大，并在悬停时点亮边沿，如 AppKit 的交互式玻璃在 macOS 27 上那样：无论尺寸如何，在 150 ms 内左右各变大约 1.1 DIP、上下各 0.45 DIP。AppKit 还会把内容也拉伸约一个像素，这里的子元素则不会。按下事件会送达接收按下的元素，例如带 `OnClick` 的元素：
+`Tint` 按颜色的 alpha 值把玻璃染向该颜色，用于醒目的按钮：`glass.Glass{Tint: s.Palette.Accent}`，文本用 `s.Palette.AccentText`。`Interactive` 让玻璃在元素（或其内部的内容）被按下时稍微变大，并在按下位置添加柔和的光，同时在悬停时点亮边沿，如 AppKit 的交互式玻璃在 macOS 27 上那样：无论尺寸如何，在 150 ms 内左右各变大约 1.1 DIP、上下各 0.45 DIP。AppKit 还会把内容也拉伸约一个像素，这里的子元素则不会。按下事件会送达接收按下的元素，例如带 `OnClick` 的元素：
 
 ```go
 ui.Row().Style(s.Padding(8, 16), s.Radius(20)).

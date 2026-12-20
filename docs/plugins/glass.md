@@ -57,7 +57,7 @@ ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 `Tint` colors the glass toward a color, by its alpha, as a prominent
 button: `glass.Glass{Tint: s.Palette.Accent}`, with text in
 `s.Palette.AccentText`. `Interactive` makes the glass grow a little while
-the element (or what is inside it) is pressed and lights its rim on hover,
+the element (or what is inside it) is pressed, adds a soft light at the pointer's press location, and lights its rim on hover,
 as AppKit's interactive glass does on macOS 27: about 1.1 DIPs left and
 right and 0.45 above and below, whatever its size, within 150 ms. AppKit
 stretches the content too, by a pixel or so, which the children here are
